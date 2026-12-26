@@ -1,0 +1,10 @@
+.git
+.github
+README.md
+kubernetes/
+scripts/
+screenshots/
+*.log
+*.pem
+*.key
+.env
