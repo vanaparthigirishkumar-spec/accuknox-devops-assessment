@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+
+metadata:
+  name: wisecow
+  namespace: argocd
+
+spec:
+  project: wisecow-project
+
+  source:
+    repoURL: https://github.com/vanaparthigirishkumar-spec/accuknox-devops-assessment.git
+    targetRevision: main
+    path: kubernetes
+
+    directory:
+      include: '{deployment.yaml,service.yaml,ingress.yaml}'
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: wisecow
+
+  syncPolicy:
+    automated:
+      enabled: true
+      prune: false
+      selfHeal: true

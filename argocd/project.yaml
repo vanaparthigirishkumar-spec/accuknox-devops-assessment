@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+
+metadata:
+  name: wisecow-project
+  namespace: argocd
+
+spec:
+  description: Wisecow DevOps Assessment Project
+
+  sourceRepos:
+    - https://github.com/vanaparthigirishkumar-spec/accuknox-devops-assessment.git
+
+  destinations:
+    - namespace: wisecow
+      server: https://kubernetes.default.svc
+
+  clusterResourceWhitelist: []
+
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: ""
+      kind: Service
+    - group: networking.k8s.io
+      kind: Ingress
