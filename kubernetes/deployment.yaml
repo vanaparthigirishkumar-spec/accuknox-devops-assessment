@@ -20,7 +20,7 @@ spec:
     spec:
       containers:
         - name: wisecow
-          image: girishvanaparthi/wisecow:673c208d33185e930d41c7c45ce41c146fd79ceb
+          image: girishvanaparthi/wisecow:e04971f6046d2ded4d548b36dba0b5b7afe4c992
           imagePullPolicy: IfNotPresent
 
           ports:
