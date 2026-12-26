@@ -70,3 +70,43 @@ jobs:
         run: |
           docker tag "$IMAGE_NAME:$GITHUB_SHA" "$IMAGE_NAME:latest"
           docker push "$IMAGE_NAME:latest"
+
+  update-deployment:
+    name: Update Kubernetes Deployment
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Update Kubernetes image tag
+        run: |
+          sed -i -E "s|^([[:space:]]*image:[[:space:]]*)girishvanaparthi/wisecow:[^[:space:]]+|\1${IMAGE_NAME}:${GITHUB_SHA}|" kubernetes/deployment.yaml
+
+          grep -F "image: ${IMAGE_NAME}:${GITHUB_SHA}" kubernetes/deployment.yaml
+
+          git diff -- kubernetes/deployment.yaml
+
+      - name: Commit and push updated manifest
+        run: |
+          git add kubernetes/deployment.yaml
+
+          if git diff --cached --quiet; then
+            echo "Deployment already up to date"
+            exit 0
+          fi
+
+          git commit -m "Update Wisecow image to ${GITHUB_SHA}"
+          git push origin HEAD:main
