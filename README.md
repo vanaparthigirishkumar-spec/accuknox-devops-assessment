@@ -229,7 +229,7 @@ The script performs a single health check per execution. Thresholds can be overr
 
 ### Test Evidence
 
-![System Health Monitoring](screenshots/system-health-monitor.png)
+![System Health Monitoring](screenshots/system-health-results.jpg)
 
 ## 2. Application Health Checker
 
