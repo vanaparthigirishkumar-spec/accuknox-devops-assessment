@@ -181,3 +181,124 @@ The deployment currently uses no application-specific readiness or liveness prob
 | [ci.yaml](.github/workflows/ci.yaml) | CI checks, Docker publishing and GitOps manifest update |
 
 DevOps implementation by [vanaparthigirishkumar-spec](https://github.com/vanaparthigirishkumar-spec). Original application by [nyrahul and contributors](https://github.com/nyrahul/wisecow). The original Bash script is preserved. See the existing [Apache License 2.0](LICENSE).
+
+
+---
+
+# Problem Statement 2 - Bash Scripting and Monitoring
+
+Two objectives from the AccuKnox DevOps Trainee Practical Assessment were implemented using Bash on Ubuntu Linux (WSL 2).
+
+## 1. System Health Monitoring Script
+
+**Source code:** [system_health.sh](scripts/system_health.sh)
+
+This script monitors Linux system resources and generates console alerts whenever predefined thresholds are exceeded.
+
+### Features
+
+- CPU utilization monitoring using /proc/stat
+- Memory utilization monitoring
+- Root filesystem disk utilization monitoring
+- Process count monitoring
+- Configurable alert thresholds
+- Timestamp and hostname reporting
+- Console alerts and meaningful exit codes
+
+### Default Thresholds
+
+| Resource | Threshold |
+|---|---|
+| CPU Usage | 80% |
+| Memory Usage | 80% |
+| Disk Usage | 85% |
+| Process Count | 300 |
+
+### Execution
+
+Run from the repository root in a Linux terminal.
+
+    chmod +x scripts/system_health.sh
+    bash scripts/system_health.sh
+
+### Testing Alert Generation
+
+    MEMORY_THRESHOLD=10 DISK_THRESHOLD=1 PROCESS_THRESHOLD=5 bash scripts/system_health.sh
+
+The script performs a single health check per execution. Thresholds can be overridden through environment variables.
+
+### Test Evidence
+
+![System Health Monitoring](screenshots/system-health-monitor.png)
+
+## 2. Application Health Checker
+
+**Source code:** [app_health.sh](scripts/app_health.sh)
+
+This script checks application availability by sending HTTP or HTTPS requests and evaluating response status codes.
+
+### Features
+
+- Configurable application URL
+- HTTP and HTTPS support
+- HTTP response code validation
+- Connection failure detection
+- Three-second connection timeout
+- Ten-second overall request timeout
+- Input validation and exit codes
+
+### Execution
+
+    chmod +x scripts/app_health.sh
+    bash scripts/app_health.sh http://127.0.0.1:18765/
+
+### Local Testing
+
+Start a temporary HTTP server in one Linux terminal.
+
+    TEST_DIR=$(mktemp -d)
+    python3 -m http.server 18765 --bind 127.0.0.1 --directory "$TEST_DIR"
+
+Run the following commands from the repository root in another Linux terminal.
+
+    bash scripts/app_health.sh http://127.0.0.1:18765/
+    bash scripts/app_health.sh http://127.0.0.1:18765/missing
+
+Stop the temporary server using Ctrl+C in the first terminal and repeat the first health check to verify connection failure detection.
+
+### Expected Results
+
+| Scenario | Status | Exit Code |
+|---|---|---|
+| HTTP 2xx | UP | 0 |
+| HTTP 404 | DOWN | 1 |
+| HTTP 500 | DOWN | 1 |
+| Connection failure | DOWN | 1 |
+| Request timeout | DOWN | 1 |
+| Invalid input | Usage error | 2 |
+
+### Test Evidence
+
+![Application Health Checker](screenshots/application-health-check.png)
+
+## Functional Test Results
+
+| Test Case | Result |
+|---|---|
+| Normal system health monitoring | PASS |
+| Memory threshold alert | PASS |
+| Disk threshold alert | PASS |
+| Process threshold alert | PASS |
+| HTTP 200 response | PASS |
+| HTTP 404 response | PASS |
+| Application unavailable | PASS |
+
+## Prerequisites
+
+- Linux operating system
+- Bash
+- curl
+- awk
+- procps and coreutils
+- Python 3 for local HTTP testing
+
