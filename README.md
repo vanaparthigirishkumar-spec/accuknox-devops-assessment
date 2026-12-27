@@ -7,7 +7,7 @@
 
 Wisecow returns a random quotation inside a cow drawn with text. The original Bash server listens on port 4499. This project packages it as a non-root container, runs two replicas on Docker Desktop Kubernetes, and deploys tested images through GitHub Actions and Argo CD.
 
-**Scope.** The verified environment is a local Windows laptop with Linux containers. HTTPS terminates at Traefik using a locally trusted certificate. The browser URL works on the machine running the port forward. Problem Statement 2 (Linux monitoring and application health checks) is pending.
+**Scope.** The verified environment is a local Windows laptop with Linux containers. HTTPS terminates at Traefik using a locally trusted certificate. The browser URL works on the machine running the port forward. Problem Statement 2 (Linux monitoring and application health checks) has been completed and documented below.
 
 ## How a change reaches Kubernetes
 
